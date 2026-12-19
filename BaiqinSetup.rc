@@ -1,0 +1,54 @@
+﻿/*
+ *  BaiqinSetup.rc - installer resources (UTF-8 with BOM)
+ *  Standard icon, embedded zip data, embedded uninstaller exe, icon RCDATA copy,
+ *  HD logo PNG RCDATA, and VERSIONINFO.
+ *  Icons/data are embedded into the exe; deleting external files or renaming the
+ *  installer does not affect display.
+ */
+#include <windows.h>
+#include "BaiqinResFiles.h"
+
+/* Standard app/taskbar icon: used by taskbar, task manager, explorer */
+BAIQINICON ICON BAIQIN_RC_ICON
+
+/* Embedded payloads: main bundle and uninstaller exe */
+BAIQINZIP    RCDATA BAIQIN_RC_PAYLOAD
+BAIQINUNINST RCDATA BAIQIN_RC_UNINSTALLER
+
+/* Icon RCDATA copy: released at runtime for DisplayIcon / payload display */
+BAIQINICONFILE RCDATA BAIQIN_RC_ICON
+
+/* HD logo PNG for the top-left brand badge only (taskbar/taskmgr still use BAIQINICON) */
+BAIQINLOGO RCDATA BAIQIN_RC_LOGO
+
+/* Standalone 7za console engine: direct extractor, no system tar.exe, no install, no DLL */
+BAIQIN7ZA    RCDATA BAIQIN_RC_7ZA
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION    2,42,0,0
+ PRODUCTVERSION 2,42,0,0
+ FILEFLAGSMASK  0x3fL
+ FILEFLAGS      0x0L
+ FILEOS         0x40004L
+ FILETYPE       0x1L
+ FILESUBTYPE    0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName",      "柏钦软件工作室"
+            VALUE "FileDescription",  "LANRemoteControlWebService安装向导"
+            VALUE "FileVersion",      "2.42.0.0"
+            VALUE "InternalName",     "BaiqinSetup"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 柏钦软件工作室"
+            VALUE "OriginalFilename", "BaiqinSetup.exe"
+            VALUE "ProductName",       "局域网远控神器"
+            VALUE "ProductVersion",   "2.42.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END
