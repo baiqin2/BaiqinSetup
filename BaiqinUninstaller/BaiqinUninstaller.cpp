@@ -130,6 +130,22 @@ static void BaiqinKillProcessesInDir(LPCWSTR selfDir, LPCWSTR installDir)
 }
 
 /* ---------------------------------------------------------------------------
+ *  2.0 解除条目上的只读 / 隐藏 / 系统属性（B 方案），保留其余属性；
+ *      命中任一目标属性才改写并打印日志，便于后续删除。
+ * ------------------------------------------------------------------------ */
+static void BaiqinClearDeleteAttrs(LPCWSTR path)
+{
+    DWORD attr = GetFileAttributesW(path);
+    if (attr == INVALID_FILE_ATTRIBUTES) { return; }
+
+    DWORD mask = FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM;
+    if (attr & mask) {
+        SetFileAttributesW(path, attr & ~mask);
+        wprintf(L"  已解除只读/隐藏/系统属性：%s\r\n", path);
+    }
+}
+
+/* ---------------------------------------------------------------------------
  *  2. 递归删除安装目录内容，跳过 selfExe（运行中的卸载器本体）
  * ------------------------------------------------------------------------ */
 static BOOL BaiqinDeleteTree(LPCWSTR root)
@@ -155,6 +171,7 @@ static BOOL BaiqinDeleteTree(LPCWSTR root)
         }
 
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            BaiqinClearDeleteAttrs(child);
             if (!BaiqinDeleteTree(child)) { ok = FALSE; }
             if (RemoveDirectoryW(child)) {
                 wprintf(L"  已删除文件夹：%s\r\n", child);
@@ -163,7 +180,7 @@ static BOOL BaiqinDeleteTree(LPCWSTR root)
                 ok = FALSE;
             }
         } else {
-            SetFileAttributesW(child, FILE_ATTRIBUTE_NORMAL);
+            BaiqinClearDeleteAttrs(child);
             if (DeleteFileW(child)) {
                 wprintf(L"  已删除文件：%s\r\n", child);
             } else {

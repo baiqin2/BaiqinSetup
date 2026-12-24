@@ -21,7 +21,7 @@
 #define BAIQIN_DISPLAY_NAME        L"局域网远控神器"
 #define BAIQIN_PUBLISHER           L"柏钦软件工作室"
 #define BAIQIN_APP_NAME_EN         L"Baiqin"
-#define BAIQIN_VERSION             L"2.43.0.0"
+#define BAIQIN_VERSION             L"2.4.4.0"
 
 /* ---- 落地文件名（释放到安装目录，均不含下划线） ---- */
 #define BAIQIN_UNINSTALLER_NAME    L"BaiqinUninstaller.exe"

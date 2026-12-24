@@ -48,6 +48,18 @@ static BOOL BaiqinDirIsOwned(LPCWSTR dir)
     return FALSE;
 }
 
+/* 解除条目上的只读 / 隐藏 / 系统属性（B 方案），保留其余属性；副本无控制台，静默处理 */
+static void BaiqinClearDeleteAttrs(LPCWSTR path)
+{
+    DWORD attr = GetFileAttributesW(path);
+    if (attr == INVALID_FILE_ATTRIBUTES) { return; }
+
+    DWORD mask = FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM;
+    if (attr & mask) {
+        SetFileAttributesW(path, attr & ~mask);
+    }
+}
+
 /* 递归删除目录内全部子项（代理阶段本体 exe 也一并清理） */
 static BOOL BaiqinDeleteTree(LPCWSTR root)
 {
@@ -67,10 +79,11 @@ static BOOL BaiqinDeleteTree(LPCWSTR root)
         wsprintfW(child, L"%s\\%s", root, fd.cFileName);
 
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            BaiqinClearDeleteAttrs(child);
             if (!BaiqinDeleteTree(child)) { ok = FALSE; }
             RemoveDirectoryW(child);
         } else {
-            SetFileAttributesW(child, FILE_ATTRIBUTE_NORMAL);
+            BaiqinClearDeleteAttrs(child);
             if (!DeleteFileW(child)) { ok = FALSE; }
         }
     } while (FindNextFileW(hFind, &fd));
@@ -124,7 +137,7 @@ int wmain(void)
     /* 守卫通过后才删本体 exe 与空目录，防止误删陌生目录 */
     if (installDir[0] != L'\0' && BaiqinDirIsOwned(installDir)) {
         if (selfExe[0] != L'\0') {
-            SetFileAttributesW(selfExe, FILE_ATTRIBUTE_NORMAL);
+            BaiqinClearDeleteAttrs(selfExe);
             DeleteFileW(selfExe);
         }
         BaiqinDeleteTree(installDir);
